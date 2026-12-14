@@ -952,7 +952,10 @@ function pick(k,fly){
   if(fly||!focusPins[k]){const ll=P[i].p.ll;map.flyToBounds(L.latLngBounds([ll,ll]),{...padFor(),maxZoom:11,duration:.55});map.once('moveend',()=>setTimeout(open,30));}
   else open();
 }
-function toTickets(){const t=document.querySelector('.tickets');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-24,behavior:'smooth'});}
+/* scroll to the ticket grid and keep correcting until it really sits at the top: images and maps above can change height mid-scroll */
+document.addEventListener('click',e=>{const l=e.target.closest('a[href="#map-section"]');if(!l)return;e.preventDefault();toTickets();});
+function toTickets(){const t=document.querySelector('.tickets');if(!t)return;let n=0;
+  const go=()=>{const d=t.getBoundingClientRect().top-24;if(Math.abs(d)<4||n>12)return;n++;window.scrollTo({top:scrollY+d,behavior:n===1?'smooth':'auto'});setTimeout(go,n===1?900:150);};go();}
 function resetMap(){
   focusCi=null;closeTips();styleSegs();if(focusLayer)focusLayer.clearLayers();
   {const t=document.getElementById('timeline');if(t)t.classList.remove('focus');}
