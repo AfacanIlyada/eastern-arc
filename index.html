@@ -414,16 +414,38 @@ html,body{overflow-x:clip;}
   .dv-a summary{min-height:44px;}
 }
 .lightbox.dive .lb-links{display:none;}
+/* compact chapters on phones */
+body.compact .c-acts .grid:not(.extra),body.compact .c-acts .grid.extra.show{display:block !important;}
+body.compact .c-acts .more-btn{margin:12px 0 0;}
+body.compact .c-acts .act{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:11px 12px 11px 14px !important;margin:0 !important;border-top:0;border-bottom:1px dotted var(--line);min-height:46px;box-sizing:border-box;cursor:pointer;background:transparent !important;box-shadow:none !important;}
+body.compact .c-acts .act .a-name{font-size:1.02rem;line-height:1.25;margin:0;}
+body.compact .c-acts .act .a-cat{grid-column:2;grid-row:1;justify-self:end;}
+body.compact .c-acts .act>:not(.a-name):not(.a-cat){display:none;grid-column:1/-1;}
+body.compact .c-acts .act.open>:not(.a-name):not(.a-cat){display:block;}
+body.compact .c-acts .act.open{background:rgba(251,246,234,.7) !important;}
+body.compact .c-acts .act.open .a-what{margin-top:6px;}
+body.compact .acts-head{margin-bottom:8px;}
+body.compact .m-fold{margin-top:14px !important;padding-top:0 !important;border-top:0 !important;}
+body.compact .m-fold:not(.open)>:not(.m-fold-h){display:none !important;}
+body.compact .m-fold.open>.m-fold-h{margin-bottom:14px;}
+body.compact .m-fold>.pl-head,body.compact .m-fold>.acts-head{display:none !important;}
+.m-fold-h{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:50px;padding:12px 16px;background:#f8f2e4;border:1px solid var(--line);border-left:3px solid #35617d;
+  font:600 1.05rem/1.2 'Playfair Display',Georgia,serif;color:var(--ink);text-align:left;cursor:pointer;}
+.m-fold-h i{font-style:normal;color:#35617d;font-size:1.3rem;}
+.c-where.m-fold .m-fold-h{border-left-color:#b2603a;}
 .lightbox.dive .lb-img img{width:100%;height:auto;display:block;}
 @media(max-width:520px){
+  .footer{padding:48px 20px 80px;}
   /* readable text: nothing under ~12px, muted ink dark enough to read on paper */
   :root{--stone:#7a6c58;}
   .wd{font-size:.78rem;}.a-cat{font-size:.68rem;padding:3px 9px;}.lg-m{font-size:.76rem;}.st{font-size:.68rem;}
   .k{font-size:.74rem;}.ah-n{font-size:.78rem;}.pl-head{font-size:.74rem;}.dc-cap span{font-size:.72rem;}
   /* day counter: only this month's page, larger */
-  .dc-pg:not(:last-child){display:none;}
-  .dc-pg:last-child{margin-left:0;width:168px;padding:10px 10px 11px;}
-  .dc-g{gap:2px 1px;}.dc-g i{font-size:.78rem !important;line-height:1.7;}
+  /* day counter: every month since departure, two pages per row, large enough to read */
+  .day-counter{flex-wrap:wrap;}
+  .dc-pages{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;width:100%;}
+  .dc-pg,.dc-pg+.dc-pg,.dc-pg:last-child{margin-left:0 !important;width:auto;padding:10px 9px 10px;}
+  .dc-g{gap:2px 0;}.dc-g i{font-size:.72rem !important;line-height:1.75;}
   .dc-g i.pre{color:#a8987e;}
   .dc-mn{font-size:1.3rem;}
   /* hero: keep the title within the first screen */
@@ -1058,6 +1080,18 @@ function initDiveMap(){
     if(innerWidth<760)box.querySelectorAll('.dv-a[open]').forEach(d=>d.open=false);
   });
 }
+/* phones (Ilayda, 14 Dec): a chapter reads as postcard + one line per activity; diving and the place map open on tap */
+function compactChapters(){if(innerWidth>=760)return;document.body.classList.add('compact');
+  document.querySelectorAll('.c-acts .act').forEach(a=>{if(a.querySelector('.a-what,.a-tips,.a-meta'))a.classList.add('has-more');
+    a.addEventListener('click',e=>{if(e.target.closest('a'))return;a.classList.toggle('open');});});
+  document.querySelectorAll('.c-dive,.c-where').forEach(sec=>{
+    const h=sec.querySelector('.acts-head,.pl-head');let label=sec.classList.contains('c-dive')?'Diving':'Where I wandered';
+    if(sec.classList.contains('c-dive')){const n=h&&h.querySelector('span,small,i');const t=h?h.textContent.replace(/^Diving/,'').trim():'';if(t)label+=' · '+t.split('·')[0].trim();}
+    else{const c=sec.closest('.country');const k=c?c.querySelectorAll('.wrow').length:0;label=(h&&/idea list/i.test(h.textContent)?'Places on my list':'Where I wandered')+(k?` · ${k} places`:'');}
+    const b=document.createElement('button');b.type='button';b.className='m-fold-h';b.innerHTML=`<span>${label}</span><i>+</i>`;
+    sec.classList.add('m-fold');sec.prepend(b);
+    b.addEventListener('click',()=>{sec.classList.toggle('open');b.querySelector('i').textContent=sec.classList.contains('open')?'–':'+';setTimeout(()=>dispatchEvent(new Event('resize')),60);});});
+}
 function openDive(r){const lb=document.getElementById('lightbox');if(!lb||!r.dataset.img)return;lb.classList.add('dive');
   const im=lb.querySelector('.lb-img');im.classList.remove('empty');im.innerHTML=`<img src="${r.dataset.img}" alt="">`;
   lb.querySelector('.lb-title').textContent=r.dataset.t||'';const m=r.querySelector('.lg-m');lb.querySelector('.lb-sub').textContent=m?m.textContent:'';
@@ -1171,7 +1205,7 @@ function renderStats(){
   }
 }
 window.addEventListener('load',()=>{
-  buildRouteStrip();renderStats();buildTimeline();fillCard(homeCountry());buildCountries();{const os=document.querySelector('.open-shelf'),ms=document.getElementById('map-section');if(os&&ms){const c=os.cloneNode(true);c.classList.add('os-top');c.querySelectorAll('.c-acts,.chapter-back').forEach(x=>x.remove());c.querySelectorAll('[id]').forEach(x=>{if(/^c-[0-9]+$/.test(x.id)){const go=x.id;x.style.cursor='pointer';x.addEventListener('click',()=>document.getElementById(go).scrollIntoView({behavior:'smooth'}));}x.removeAttribute('id');});const p=c.querySelector('.os-head p');if(p)p.innerHTML='No dates, no order. <a href="#os-bottom">The ideas for each are at the end of the page ↓</a>';os.id='os-bottom';ms.after(c);}}initMap();initDiveMap();{const b=document.createElement('a');b.className='to-route';b.href='#map-section';b.innerHTML='↑ Route';document.body.appendChild(b);const ms=document.getElementById('map-section');const t=()=>b.classList.toggle('on',ms.getBoundingClientRect().bottom<0);addEventListener('scroll',t,{passive:true});t();}setupMiniMaps();setupThumbs();
+  buildRouteStrip();renderStats();buildTimeline();fillCard(homeCountry());buildCountries();{const os=document.querySelector('.open-shelf'),ms=document.getElementById('map-section');if(os&&ms){const c=os.cloneNode(true);c.classList.add('os-top');c.querySelectorAll('.c-acts,.chapter-back').forEach(x=>x.remove());c.querySelectorAll('[id]').forEach(x=>{if(/^c-[0-9]+$/.test(x.id)){const go=x.id;x.style.cursor='pointer';x.addEventListener('click',()=>document.getElementById(go).scrollIntoView({behavior:'smooth'}));}x.removeAttribute('id');});const p=c.querySelector('.os-head p');if(p)p.innerHTML='No dates, no order. <a href="#os-bottom">The ideas for each are at the end of the page ↓</a>';os.id='os-bottom';ms.after(c);}}initMap();initDiveMap();compactChapters();{const b=document.createElement('a');b.className='to-route';b.href='#map-section';b.innerHTML='↑ Route';document.body.appendChild(b);const ms=document.getElementById('map-section');const t=()=>b.classList.toggle('on',ms.getBoundingClientRect().bottom<0);addEventListener('scroll',t,{passive:true});t();}setupMiniMaps();setupThumbs();
 });
 </script>
 </body>
