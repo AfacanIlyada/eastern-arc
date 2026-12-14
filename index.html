@@ -397,6 +397,23 @@ html,body{overflow-x:clip;}
 /* phones/tablets: list first, map under it, no postcard (Ilayda, 14 Dec) */
 @media(max-width:1099px){.route-grid #timeline{order:1 !important;} .route-grid .route-map{order:2 !important;} .hanger{display:none !important;} .map-reset{display:none !important;}}
 .tl-chap{display:none;}.to-route{display:none;}
+/* ticket grid above the map */
+.tickets{padding:0 0 26px !important;margin:0 auto;max-width:1240px;}
+.tickets .os-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr)) !important;gap:16px 14px !important;}
+.tickets .c-quote,.tickets .c-facts{display:none !important;}
+.tickets .country .postcard{padding:14px 13px 12px !important;min-height:0;transition:transform .2s,box-shadow .2s;}
+.tickets .country h3{font-size:1.3rem !important;line-height:1.1;margin:2px 0;overflow-wrap:normal !important;}
+.tickets .c-region{font-size:.9rem !important;}
+.tickets .stamp{transform:scale(.72);transform-origin:top right;}
+.tickets .tk-st{margin-top:8px;}
+.tickets .c-idx,.tickets .country h3{padding-right:44px;}.tickets .c-idx{white-space:nowrap;overflow:hidden;text-overflow:clip;}
+.tickets .country:hover .postcard{transform:translateY(-2px);}
+.tickets .tk-route.on .postcard{outline:2px solid var(--accent,#b2603a);outline-offset:2px;}
+.tickets .tk-open{opacity:.82;}
+/* overview: the map alone; a picked country brings its stops in beside (desktop) or above (phones) the map */
+.route-grid:not(.picked) #timeline{display:none !important;}
+@media(min-width:1100px){.route-grid.rail:not(.picked){grid-template-columns:1fr !important;}}
+@media(max-width:640px){.tickets .os-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px 10px !important;}.tickets .country .postcard h3,.tickets .postcard .c-idx{font-size:1.15rem !important;padding-right:0 !important;}.tickets .c-region{font-size:.82rem !important;}.tickets{padding-bottom:18px !important;}}
 @media(max-width:1099px){
   .tl-chap.on{display:inline-block;margin:14px 0 4px;font-family:'Special Elite',monospace;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:13px 18px;border-radius:30px;text-decoration:none;}
   .tl-back{padding:13px 18px;font-size:.74rem;}
@@ -863,6 +880,7 @@ function selectCountry(ci,opts){opts=opts||{};{const t=document.getElementById('
   document.querySelectorAll('.tl-c.on,.tl-l.on').forEach(x=>x.classList.remove('on'));
   const hd=document.querySelector(`.tl-c[data-ci="${ci}"]`);if(hd){hd.classList.add('on');hd.nextElementSibling&&hd.nextElementSibling.classList.add('on');}
   document.querySelectorAll('.tl-chap').forEach(a=>a.classList.toggle('on',+a.dataset.ci===ci));
+  document.querySelectorAll('.tk-route').forEach(a=>a.classList.toggle('on',+a.dataset.ci===ci));{const g=document.querySelector('.route-grid');if(g)g.classList.add('picked');}
   fillCard(c);
   if(focusLayer)focusLayer.clearLayers();else focusLayer=L.layerGroup().addTo(map);
   const P=placesFor(ci);
@@ -932,7 +950,7 @@ function resetMap(){
   focusCi=null;closeTips();styleSegs();if(focusLayer)focusLayer.clearLayers();
   {const t=document.getElementById('timeline');if(t)t.classList.remove('focus');}
   fillCard(homeCountry());
-  document.querySelectorAll('.tl-c.on,.tl-l.on,.tl-l li.on,.tl-chap.on').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tl-c.on,.tl-l.on,.tl-l li.on,.tl-chap.on,.tk-route.on').forEach(x=>x.classList.remove('on'));{const g=document.querySelector('.route-grid');if(g)g.classList.remove('picked');}
   if(map&&window.ARC_BOUNDS)map.flyToBounds(window.ARC_BOUNDS,{...padFor(),duration:.6});
 }
 /* flights bow out to the left of travel, so they read as flights and stay off the land they cross */
@@ -1092,6 +1110,20 @@ function compactChapters(){if(innerWidth>=760)return;document.body.classList.add
     sec.classList.add('m-fold');sec.prepend(b);
     b.addEventListener('click',()=>{sec.classList.toggle('open');b.querySelector('i').textContent=sec.classList.contains('open')?'–':'+';setTimeout(()=>dispatchEvent(new Event('resize')),60);});});
 }
+/* one row of country tickets above the map (Ilayda, 14 Dec): the route first, then the countries still on my mind */
+function buildTickets(){
+  const os=document.querySelector('.open-shelf'),grid=document.querySelector('#map-section .route-grid');if(!os||!grid)return;
+  os.id='os-bottom';
+  const wrap=document.createElement('section');wrap.className='open-shelf os-top tickets';
+  const g=document.createElement('div');g.className='os-grid';wrap.appendChild(g);
+  ordered().forEach((c,ci)=>{const a=document.createElement('article');a.className='country tk-route';a.dataset.ci=ci;a.style.setProperty('--accent',c.accent);a.style.cursor='pointer';
+    a.innerHTML=`<div class="c-id"><div class="postcard"><div class="stamp">${c.flag}</div><div class="c-idx">CHAPTER № ${String(ci+1).padStart(2,'0')}</div><h3>${c.name}</h3><div class="c-region">${dateText(c)}</div><div class="tk-st">${chip(countryState(c))}</div></div></div>`;
+    a.addEventListener('click',()=>{selectCountry(ci);mapIntoView();});g.appendChild(a);});
+  os.querySelectorAll('.os-grid > .country').forEach(src=>{const a=src.cloneNode(true);a.classList.add('tk-open');a.querySelectorAll('.c-acts,.chapter-back').forEach(x=>x.remove());
+    const go=src.id;a.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));a.removeAttribute('id');a.style.cursor='pointer';
+    a.addEventListener('click',()=>{const t=document.getElementById(go);if(t)t.scrollIntoView({behavior:'smooth'});});g.appendChild(a);});
+  grid.before(wrap);
+}
 function openDive(r){const lb=document.getElementById('lightbox');if(!lb||!r.dataset.img)return;lb.classList.add('dive');
   const im=lb.querySelector('.lb-img');im.classList.remove('empty');im.innerHTML=`<img src="${r.dataset.img}" alt="">`;
   lb.querySelector('.lb-title').textContent=r.dataset.t||'';const m=r.querySelector('.lg-m');lb.querySelector('.lb-sub').textContent=m?m.textContent:'';
@@ -1205,7 +1237,7 @@ function renderStats(){
   }
 }
 window.addEventListener('load',()=>{
-  buildRouteStrip();renderStats();buildTimeline();fillCard(homeCountry());buildCountries();{const os=document.querySelector('.open-shelf'),ms=document.getElementById('map-section');if(os&&ms){const c=os.cloneNode(true);c.classList.add('os-top');c.querySelectorAll('.c-acts,.chapter-back').forEach(x=>x.remove());c.querySelectorAll('[id]').forEach(x=>{if(/^c-[0-9]+$/.test(x.id)){const go=x.id;x.style.cursor='pointer';x.addEventListener('click',()=>document.getElementById(go).scrollIntoView({behavior:'smooth'}));}x.removeAttribute('id');});const p=c.querySelector('.os-head p');if(p)p.innerHTML='No dates, no order. <a href="#os-bottom">The ideas for each are at the end of the page ↓</a>';os.id='os-bottom';ms.after(c);}}initMap();initDiveMap();compactChapters();{const b=document.createElement('a');b.className='to-route';b.href='#map-section';b.innerHTML='↑ Route';document.body.appendChild(b);const ms=document.getElementById('map-section');const t=()=>b.classList.toggle('on',ms.getBoundingClientRect().bottom<0);addEventListener('scroll',t,{passive:true});t();}setupMiniMaps();setupThumbs();
+  buildRouteStrip();renderStats();buildTimeline();fillCard(homeCountry());buildCountries();buildTickets();initMap();initDiveMap();compactChapters();{const b=document.createElement('a');b.className='to-route';b.href='#map-section';b.innerHTML='↑ Route';document.body.appendChild(b);const ms=document.getElementById('map-section');const t=()=>b.classList.toggle('on',ms.getBoundingClientRect().bottom<0);addEventListener('scroll',t,{passive:true});t();}setupMiniMaps();setupThumbs();
 });
 </script>
 </body>
