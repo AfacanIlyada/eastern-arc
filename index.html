@@ -862,7 +862,7 @@ function renderFocus(){
     const html=dot[i]?`<span class="side-dot" style="--accent:${c.accent}"></span>`:starPin(i+1,st,c.accent,side);
     focusPins[x.k]=L.marker(x.p.ll,{zIndexOffset:(side?500:1000)+i,icon:L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html})})
       .bindTooltip(`<b>${i+1} · ${x.p.n.replace(/ · .*$/,'')}</b><br>${pinTip(x.p)}`,{direction:'top',offset:[0,-z/2]}).addTo(focusLayer).on('click',()=>pick(x.k,false));
-    if(!dot[i]||innerWidth<1100)L.marker(x.p.ll,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'pin-label'+(side||dot[i]?' side':''),iconSize:[0,0],iconAnchor:[0,0],html:`<span>${(P.filter(y=>y.p.n.split(' · ')[0]===x.p.n.split(' · ')[0]).length>1?x.p.n.split(' · ').pop():x.p.n.replace(/ · .*$/,'')).replace(/ \/ .*$/,'')}</span>`})}).addTo(focusLayer);
+    L.marker(x.p.ll,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'pin-label'+(side||dot[i]?' side':''),iconSize:[0,0],iconAnchor:[0,0],html:`<span>${(P.filter(y=>y.p.n.split(' · ')[0]===x.p.n.split(' · ')[0]).length>1?x.p.n.split(' · ').pop():x.p.n.replace(/ · .*$/,'')).replace(/ \/ .*$/,'')}</span>`})}).addTo(focusLayer);
   });
   setTimeout(declutter,0);
 }
