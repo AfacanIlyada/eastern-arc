@@ -394,6 +394,8 @@ h1,h2,h3,.pf{font-family:'Playfair Display',serif;font-weight:700;}
 #timeline.focus .tl-back{display:inline-block;}
 /* the hero's decorative star chart sticks out on phones and widened the page; clip it (clip keeps sticky elements working) */
 html,body{overflow-x:clip;}
+/* phones/tablets: list first, map under it, no postcard (Ilayda, 14 Dec) */
+@media(max-width:1099px){.route-grid #timeline{order:1 !important;} .route-grid .route-map{order:2 !important;} .hanger{display:none !important;}}
 /* tighter rhythm between sections (Ilayda, 14 Dec: the gaps were huge) */
 @media(min-width:941px){.hero{min-height:0;padding-bottom:36px;}}
 .section{padding-top:48px;padding-bottom:48px;}
@@ -900,7 +902,7 @@ function drawRoute(){
     layer.addTo(markerLayer).on('click',()=>pick(d.k,false));});
 }
 /* on phones the list sits under the map: bring the map back into view so the change is visible */
-function mapIntoView(){if(innerWidth<1100){const m=document.getElementById('map');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});}}
+function mapIntoView(){if(innerWidth<1100){const m=document.getElementById('map');if(m)setTimeout(()=>scrollTo({top:m.getBoundingClientRect().top+scrollY-Math.max(12,(innerHeight-m.offsetHeight)/2),behavior:'smooth'}),60);}}
 function buildTimeline(){
   const rows=ordered().map((c,ci)=>{
     const S=c.stops||[];const pinNo={};placesFor(ci).forEach((x,i)=>pinNo[x.k]=i+1);
