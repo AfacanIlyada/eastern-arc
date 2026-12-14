@@ -955,7 +955,8 @@ function pick(k,fly){
 /* scroll to the ticket grid and keep correcting until it really sits at the top: images and maps above can change height mid-scroll */
 document.addEventListener('click',e=>{const l=e.target.closest('a[href="#map-section"]');if(!l)return;e.preventDefault();toTickets();});
 function toTickets(){const t=document.querySelector('.tickets');if(!t)return;let n=0;
-  const go=()=>{const d=t.getBoundingClientRect().top-24;if(Math.abs(d)<4||n>12)return;n++;window.scrollTo({top:scrollY+d,behavior:n===1?'smooth':'auto'});setTimeout(go,n===1?900:150);};go();}
+  const off=window.self!==window.top?(innerWidth<760?100:110):24;/* inside the Framer page its menu floats over the top */
+  const go=()=>{const d=t.getBoundingClientRect().top-off;if(Math.abs(d)<4||n>12)return;n++;window.scrollTo({top:scrollY+d,behavior:n===1?'smooth':'auto'});setTimeout(go,n===1?900:150);};go();}
 function resetMap(){
   focusCi=null;closeTips();styleSegs();if(focusLayer)focusLayer.clearLayers();
   {const t=document.getElementById('timeline');if(t)t.classList.remove('focus');}
