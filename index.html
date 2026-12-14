@@ -952,6 +952,7 @@ function pick(k,fly){
   if(fly||!focusPins[k]){const ll=P[i].p.ll;map.flyToBounds(L.latLngBounds([ll,ll]),{...padFor(),maxZoom:11,duration:.55});map.once('moveend',()=>setTimeout(open,30));}
   else open();
 }
+function toTickets(){const t=document.querySelector('.tickets');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-24,behavior:'smooth'});}
 function resetMap(){
   focusCi=null;closeTips();styleSegs();if(focusLayer)focusLayer.clearLayers();
   {const t=document.getElementById('timeline');if(t)t.classList.remove('focus');}
@@ -1003,7 +1004,7 @@ function buildTimeline(){
       ${li?`<ol class="tl-l" style="--accent:${c.accent}">${li}</ol>`:`<p class="tl-note">${c.note||''}</p>`}<a class="tl-chap" data-ci="${ci}" href="#c-${META.indexOf(c)+1}">Open the ${c.name} chapter ↓</a>`;
   }).join('');
   const open=META.filter(c=>c.kind==='open').map(c=>`<a href="#c-${META.indexOf(c)+1}"><span>${c.flag}</span>${c.name}</a>`).join('')+`<a class="nolink"><span>🇱🇰</span>Sri Lanka</a>`;
-  document.getElementById('timeline').innerHTML=`<div class="pl-head">The line so far · <span class="tl-hint-o">tap a country to see its stops</span><span class="tl-hint-f">tap a stop</span></div>${rows}<button class="tl-back" type="button" onclick="resetMap()">← Back to the whole route</button>`;
+  document.getElementById('timeline').innerHTML=`<div class="pl-head">The line so far · <span class="tl-hint-o">tap a country to see its stops</span><span class="tl-hint-f">tap a stop</span></div>${rows}<button class="tl-back" type="button" onclick="resetMap();toTickets()">← Back to the whole route</button>`;
 }
 /* CHAPTERS */
 function actCard(a){
