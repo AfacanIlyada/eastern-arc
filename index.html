@@ -398,15 +398,16 @@ html,body{overflow-x:clip;}
 @media(max-width:1099px){.route-grid #timeline{order:1 !important;} .route-grid .route-map{order:2 !important;} .hanger{display:none !important;} .map-reset{display:none !important;}}
 .tl-chap{display:none;}.to-route{display:none;}
 /* ticket grid above the map */
-.tickets{padding:0 0 26px !important;margin:0 auto;max-width:1240px;}
+.tickets{padding:26px 0 0 !important;margin:0 auto;max-width:1240px;}
 .tickets .os-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr)) !important;gap:16px 14px !important;}
 .tickets .c-quote,.tickets .c-facts{display:none !important;}
 .tickets .country .postcard{padding:14px 13px 12px !important;min-height:0;transition:transform .2s,box-shadow .2s;}
 .tickets .country h3{font-size:1.3rem !important;line-height:1.1;margin:2px 0;overflow-wrap:normal !important;}
 .tickets .c-region{font-size:.9rem !important;}
-.tickets .stamp{transform:scale(.72);transform-origin:top right;}
+.tickets .postcard .stamp{transform:rotate(3deg) scale(.62) !important;transform-origin:top right;top:8px !important;right:10px !important;}
 .tickets .tk-st{margin-top:8px;}
-.tickets .c-idx,.tickets .country h3{padding-right:44px;}.tickets .c-idx{white-space:nowrap;overflow:hidden;text-overflow:clip;}
+.tickets .c-idx,.tickets .country h3{padding-right:46px;}.tickets .c-idx{white-space:nowrap;letter-spacing:.12em !important;font-size:.62rem !important;}
+.tickets .c-region{position:relative;z-index:1;}
 .tickets .country:hover .postcard{transform:translateY(-2px);}
 .tickets .tk-route.on .postcard{outline:2px solid var(--accent,#b2603a);outline-offset:2px;}
 .tickets .tk-open{opacity:.5;filter:grayscale(.75);}
@@ -418,7 +419,7 @@ html,body{overflow-x:clip;}
 /* overview: the map alone; a picked country brings its stops in beside (desktop) or above (phones) the map */
 .route-grid:not(.picked) #timeline{display:none !important;}
 @media(min-width:1100px){.route-grid.rail:not(.picked){grid-template-columns:1fr !important;}}
-@media(max-width:640px){.tickets .os-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px 10px !important;}.tickets .country .postcard h3,.tickets .postcard .c-idx{font-size:1.15rem !important;padding-right:0 !important;}.tickets .c-region{font-size:.82rem !important;}.tickets{padding-bottom:18px !important;}}
+@media(max-width:640px){.tickets .os-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px 10px !important;}.tickets .country .postcard h3,.tickets .postcard .c-idx{font-size:1.15rem !important;padding-right:0 !important;}.tickets .c-region{font-size:.82rem !important;}.tickets{padding-top:18px !important;}}
 @media(max-width:1099px){
   .tl-chap.on{display:inline-block;margin:14px 0 4px;font-family:'Special Elite',monospace;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:13px 18px;border-radius:30px;text-decoration:none;}
   .tl-back{padding:13px 18px;font-size:.74rem;}
@@ -712,7 +713,7 @@ details.ideas[open]>summary{opacity:.6;}
   <div class="section-head">
     <div class="eyebrow">The Route</div>
     <h2>One line drawn across the East</h2>
-    <p>The line is drawn only as far as it is decided: bold where I flew, dashed where I went by road or boat, dotted where the beds are booked, faint where it is still approximate. Tap a country to zoom in, then its card to open the chapter.</p>
+    <p>Bold where I flew, dashed by road or boat, faint where it is still open. Tap a country to zoom in.</p>
     <div class="rule-orn">✦</div>
   </div>
   <div class="route-grid rail">
@@ -954,7 +955,7 @@ function pick(k,fly){
 }
 /* scroll to the ticket grid and keep correcting until it really sits at the top: images and maps above can change height mid-scroll */
 document.addEventListener('click',e=>{const l=e.target.closest('a[href="#map-section"]');if(!l)return;e.preventDefault();toTickets();});
-function toTickets(){const t=document.querySelector('.tickets');if(!t)return;let n=0;
+function toTickets(){const t=document.querySelector('#map-section .route-grid');if(!t)return;let n=0;
   const off=window.self!==window.top?(innerWidth<760?100:110):24;/* inside the Framer page its menu floats over the top */
   const go=()=>{const d=t.getBoundingClientRect().top-off;if(Math.abs(d)<4||n>12)return;n++;window.scrollTo({top:scrollY+d,behavior:n===1?'smooth':'auto'});setTimeout(go,n===1?900:150);};go();}
 function resetMap(){
@@ -1132,7 +1133,7 @@ function buildTickets(){
     a.addEventListener('click',()=>{selectCountry(ci);mapIntoView();});g.appendChild(a);});
   os.querySelectorAll('.os-grid > .country').forEach(src=>{const a=src.cloneNode(true);a.classList.add('tk-open');a.querySelectorAll('.c-acts,.chapter-back').forEach(x=>x.remove());
     a.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));a.removeAttribute('id');a.style.cursor='default';a.setAttribute('aria-disabled','true');g.appendChild(a);});
-  grid.before(wrap);
+  grid.after(wrap);
 }
 function openDive(r){const lb=document.getElementById('lightbox');if(!lb||!r.dataset.img)return;lb.classList.add('dive');
   const im=lb.querySelector('.lb-img');im.classList.remove('empty');im.innerHTML=`<img src="${r.dataset.img}" alt="">`;
