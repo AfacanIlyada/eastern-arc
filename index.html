@@ -824,16 +824,21 @@ function renderFocus(){
     const html=dot[i]?`<span class="side-dot" style="--accent:${c.accent}"></span>`:starPin(i+1,st,c.accent,side);
     focusPins[x.k]=L.marker(x.p.ll,{zIndexOffset:(side?500:1000)+i,icon:L.divIcon({className:'',iconSize:[z,z],iconAnchor:[z/2,z/2],html})})
       .bindTooltip(`<b>${i+1} · ${x.p.n.replace(/ · .*$/,'')}</b><br>${pinTip(x.p)}`,{direction:'top',offset:[0,-z/2]}).addTo(focusLayer).on('click',()=>pick(x.k,false));
-    if(!dot[i])L.marker(x.p.ll,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'pin-label'+(side?' side':''),iconSize:[0,0],iconAnchor:[0,0],html:`<span>${x.p.n.replace(/ · .*$/,'').replace(/ \/ .*$/,'')}</span>`})}).addTo(focusLayer);
+    if(!dot[i]||innerWidth<1100)L.marker(x.p.ll,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'pin-label'+(side||dot[i]?' side':''),iconSize:[0,0],iconAnchor:[0,0],html:`<span>${(P.filter(y=>y.p.n.split(' · ')[0]===x.p.n.split(' · ')[0]).length>1?x.p.n.split(' · ').pop():x.p.n.replace(/ · .*$/,'')).replace(/ \/ .*$/,'')}</span>`})}).addTo(focusLayer);
   });
   setTimeout(declutter,0);
 }
 function declutter(){
-  const kept=[];
+  /* labels also keep clear of the pins themselves */
+  const kept=Object.values(focusPins).map(m=>m.getElement&&m.getElement()).filter(Boolean).map(e=>{const r=e.getBoundingClientRect(),k=Math.min(6,r.width/2-1);return {left:r.left+k,right:r.right-k,top:r.top+k,bottom:r.bottom-k};});
   [...document.querySelectorAll('#map .pin-label span')].sort((a,b)=>a.parentNode.classList.contains('side')-b.parentNode.classList.contains('side')).forEach(el=>{
-    el.style.visibility='visible';const r=el.getBoundingClientRect();
-    const hit=kept.some(k=>!(r.right+4<k.left||r.left-4>k.right||r.bottom+2<k.top||r.top-2>k.bottom));
-    if(hit)el.style.visibility='hidden';else kept.push(r);});
+    /* try right, left, then above/below before giving up: on phones every stop keeps its name */
+    const spots=[['',''],['auto','17px'],['','',-14],['','',14],['auto','17px',-14],['auto','17px',14],['','',-26],['','',26],['auto','17px',-26],['auto','17px',26]];
+    const hits=r=>kept.some(k=>!(r.right+3<k.left||r.left-3>k.right||r.bottom+1<k.top||r.top-1>k.bottom));
+    el.style.visibility='visible';let ok=false;
+    for(const [l,rt,dy] of spots){el.style.left=l;el.style.right=rt;el.style.transform=dy?`translateY(${dy}px)`:'';
+      const r=el.getBoundingClientRect();if(!hits(r)){kept.push(r);ok=true;break;}}
+    if(!ok){el.style.left='';el.style.right='';el.style.transform='';el.style.visibility='hidden';}});
 }
 function fillCard(c){
   const idx=META.indexOf(c)+1,n=numOf(c),st=countryState(c);
