@@ -409,7 +409,12 @@ html,body{overflow-x:clip;}
 .tickets .c-idx,.tickets .country h3{padding-right:44px;}.tickets .c-idx{white-space:nowrap;overflow:hidden;text-overflow:clip;}
 .tickets .country:hover .postcard{transform:translateY(-2px);}
 .tickets .tk-route.on .postcard{outline:2px solid var(--accent,#b2603a);outline-offset:2px;}
-.tickets .tk-open{opacity:.82;}
+.tickets .tk-open{opacity:.5;filter:grayscale(.75);}
+.tickets .tk-open:hover .postcard{transform:none;}
+.tickets .tk-route .postcard{position:relative;}
+.tk-go{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:var(--accent,#b2603a);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s;}
+.tk-go svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;}
+.tickets .tk-route:hover .tk-go{transform:scale(1.12);}
 /* overview: the map alone; a picked country brings its stops in beside (desktop) or above (phones) the map */
 .route-grid:not(.picked) #timeline{display:none !important;}
 @media(min-width:1100px){.route-grid.rail:not(.picked){grid-template-columns:1fr !important;}}
@@ -460,6 +465,7 @@ body.compact .m-fold>.pl-head,body.compact .m-fold>.acts-head{display:none !impo
   /* day counter: only this month's page, larger */
   /* day counter: every month since departure, two pages per row, large enough to read */
   .day-counter{flex-wrap:wrap;}
+  .day-counter .dc-cap{width:100%;align-items:center;text-align:center;margin-top:6px;}
   .dc-pages{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;width:100%;}
   .dc-pg,.dc-pg+.dc-pg,.dc-pg:last-child{margin-left:0 !important;width:auto;padding:10px 9px 10px;}
   .dc-g{gap:2px 0;}.dc-g i{font-size:.72rem !important;line-height:1.75;}
@@ -1117,11 +1123,10 @@ function buildTickets(){
   const wrap=document.createElement('section');wrap.className='open-shelf os-top tickets';
   const g=document.createElement('div');g.className='os-grid';wrap.appendChild(g);
   ordered().forEach((c,ci)=>{const a=document.createElement('article');a.className='country tk-route';a.dataset.ci=ci;a.style.setProperty('--accent',c.accent);a.style.cursor='pointer';
-    a.innerHTML=`<div class="c-id"><div class="postcard"><div class="stamp">${c.flag}</div><div class="c-idx">CHAPTER № ${String(ci+1).padStart(2,'0')}</div><h3>${c.name}</h3><div class="c-region">${dateText(c)}</div><div class="tk-st">${chip(countryState(c))}</div></div></div>`;
+    a.innerHTML=`<div class="c-id"><div class="postcard"><div class="stamp">${c.flag}</div><div class="c-idx">CHAPTER № ${String(ci+1).padStart(2,'0')}</div><h3>${c.name}</h3><div class="c-region">${dateText(c)}</div><div class="tk-st">${chip(countryState(c))}</div><span class="tk-go" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span></div></div>`;a.setAttribute('role','button');a.setAttribute('aria-label','Show '+c.name+' on the map');
     a.addEventListener('click',()=>{selectCountry(ci);mapIntoView();});g.appendChild(a);});
   os.querySelectorAll('.os-grid > .country').forEach(src=>{const a=src.cloneNode(true);a.classList.add('tk-open');a.querySelectorAll('.c-acts,.chapter-back').forEach(x=>x.remove());
-    const go=src.id;a.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));a.removeAttribute('id');a.style.cursor='pointer';
-    a.addEventListener('click',()=>{const t=document.getElementById(go);if(t)t.scrollIntoView({behavior:'smooth'});});g.appendChild(a);});
+    a.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));a.removeAttribute('id');a.style.cursor='default';a.setAttribute('aria-disabled','true');g.appendChild(a);});
   grid.before(wrap);
 }
 function openDive(r){const lb=document.getElementById('lightbox');if(!lb||!r.dataset.img)return;lb.classList.add('dive');
